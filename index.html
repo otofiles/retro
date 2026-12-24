@@ -20,6 +20,7 @@
 [data-cor=violeta] { --tube:#14121c; --field:#0b0814; --phosphor:#d6c4ff; --dim:#a394d4; --line:#3c3060; --select:#a07eff; --ink:#100824; --navy:#281a4e; --haze:#28164e; }
 [data-cor=carmim] { --tube:#1c1214; --field:#12090b; --phosphor:#f2b8b0; --dim:#c48e8a; --line:#4e2a2e; --select:#dc7072; --ink:#1c0608; --navy:#3c1820; --haze:#4a1a22; }
 [data-cor=cinza] { --tube:#18191b; --field:#0e0f10; --phosphor:#ced1d6; --dim:#9da1a8; --line:#383b40; --select:#9a9ea6; --ink:#0e0f11; --navy:#272a2e; --haze:#2d3035; }
+[data-cor=natal] { --tube:#0f1a16; --field:#07110d; --phosphor:#fff0d2; --dim:#c4ad7c; --line:#2a5a3c; --select:#ec5a55; --ink:#22060a; --navy:#11492a; --haze:#12402a; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; background: var(--tube); }
 body { font: 24px/1.35 VT323, Consolas, monospace; color: var(--dim); background: radial-gradient(90% 900px at 20% 60px, var(--haze), transparent) no-repeat, var(--tube); min-height: 100vh; overflow-x: hidden; }
@@ -82,6 +83,16 @@ h2:has(+ .player) { text-align: center; }
 .player:fullscreen figure { flex: 1; min-height: 0; background: #000; }
 .player:fullscreen video { height: 100%; aspect-ratio: auto; object-fit: contain; }
 
+/* Enfeites de 24 e 25 de dezembro. O script no fim da página liga e desliga pela data do computador. */
+.natal { display: none; }
+[data-natal] .natal { display: block; }
+[data-natal] .colors .natal { display: inline-block; }
+[data-natal] .wide { position: relative; }
+#neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+#luzes { position: absolute; top: 0; left: 0; width: 100%; height: 40px; pointer-events: none; image-rendering: pixelated; }
+#pinheiro { width: 204px; height: 168px; margin: 0 auto 8px; image-rendering: pixelated; }
+.festa { margin-top: 12px; color: #ffc24a; }
+
 /* O ano e o que ele guarda, como a lista do app. */
 .years { display: grid; border-top: 1px solid var(--line); }
 .years > div { display: grid; grid-template-columns: 190px 1fr; gap: 6px 32px; padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -104,6 +115,8 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
 @media (max-width: 820px) {
   .top, .two { grid-template-columns: 1fr; }
   .top { padding-top: 32px; }
+  [data-natal] .top { padding-top: 56px; }
+  [data-natal] #pinheiro { display: none; }
   .years > div { grid-template-columns: 1fr; }
   section { padding-top: 76px; }
 }
@@ -117,14 +130,18 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
 </style>
 </head>
 <body>
+<canvas id="neve" class="natal" aria-hidden="true"></canvas>
+<canvas id="luzes" class="natal" aria-hidden="true"></canvas>
 <header class="wide top">
   <div>
     <h1>Retrô</h1>
     <p class="lead">Um diário para anotar o que você jogou, assistiu e fez em cada ano.</p>
+    <p class="festa natal">Boas festas! Hoje o Retrô está enfeitado para o Natal.</p>
   </div>
   <div class="get">
+    <canvas id="pinheiro" class="natal" width="34" height="28" aria-hidden="true"></canvas>
     <a class="button" href="https://github.com/otofiles/retro/releases/latest/download/Retro-Instalador.exe">Baixar para Windows</a>
-    <small>beta 0.7.1, 15 MB, grátis</small>
+    <small>beta 0.7.2, 15 MB, grátis</small>
     <small><a href="https://github.com/otofiles/retro/releases/latest/download/Retro.exe">Versão sem instalador</a></small>
   </div>
 </header>
@@ -140,6 +157,7 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
       <button data-tema="violeta" aria-pressed="false">Violeta</button>
       <button data-tema="carmim" aria-pressed="false">Carmim</button>
       <button data-tema="cinza" aria-pressed="false">Cinza</button>
+      <button class="natal" data-tema="natal" aria-pressed="false">Natal</button>
     </div>
   </div>
 
@@ -149,13 +167,13 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
       <b>Retrô - Apresentação</b>
       <div>
         <figure>
-          <video src="apresentacao.mp4" poster="apresentacao.webp" width="960" height="720" controls playsinline preload="none" aria-label="Vídeo de apresentação do Retrô: um computador antigo na praia e em uma mesa mostra o app em uso."></video>
+          <video src="trailer.mp4" poster="trailer.webp" width="960" height="720" controls playsinline preload="none" aria-label="Vídeo de apresentação do Retrô: em um cenário de neon, o app abre anos, cria um registro com foto e troca de cor."></video>
           <button class="start" hidden>Assistir</button>
         </figure>
         <div class="bar" hidden>
           <button id="toca">Play</button>
-          <input id="onde" type="range" min="0" max="61" step="0.1" value="0" aria-label="Posição do vídeo">
-          <time>0:00 / 1:01</time>
+          <input id="onde" type="range" min="0" max="104" step="0.1" value="0" aria-label="Posição do vídeo">
+          <time>0:00 / 1:44</time>
           <label>Som <input id="som" type="range" min="0" max="5" step="1" value="4"></label>
           <button id="cheia" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path class="abre" d="M0 0h4v1H1v3H0zM8 0h4v4h-1V1H8zM0 8h1v3h3v1H0zM11 8h1v4H8v-1h3z"/><path class="fecha" d="M3 0h1v4H0V3h3zM8 0h1v3h3v1H8zM0 8h4v4H3V9H0zM8 8h4v1H9v3H8z"/></svg></button>
         </div>
@@ -242,11 +260,133 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
 </main>
 <script>
 const botoes = document.querySelectorAll("[data-tema]"), tela = document.getElementById("tela");
-botoes.forEach(b => b.addEventListener("click", () => {
-  document.documentElement.dataset.cor = b.dataset.tema;
-  tela.src = `tela-${b.dataset.tema}.webp`;
-  botoes.forEach(o => o.setAttribute("aria-pressed", o === b));
-}));
+const pinta = tema => {
+  document.documentElement.dataset.cor = tema;
+  tela.src = `tela-${tema}.webp`;
+  botoes.forEach(o => o.setAttribute("aria-pressed", o.dataset.tema === tema));
+};
+botoes.forEach(b => b.addEventListener("click", () => pinta(b.dataset.tema)));
+
+// Natal: aparece em 24 e 25 de dezembro e some sozinho, pela data do computador de quem abre.
+const raiz = document.documentElement, neve = document.getElementById("neve"), luzes = document.getElementById("luzes"), pinheiro = document.getElementById("pinheiro");
+const parado = matchMedia("(prefers-reduced-motion: reduce)"), PONTO = 3, LAMPADAS = ["#e83e42", "#ffce54", "#4ac468", "#5cb2ff"];
+const PINHEIRO = [
+  "............yy............",
+  "..........yyyyyy..........",
+  "...........yyyy...........",
+  "...........y..y...........",
+  "............gg............",
+  "...........gGgg...........",
+  "..........wwgggg..........",
+  ".........gggggrgg.........",
+  "........gggGggggww........",
+  "..........gggggg..........",
+  ".........ggbggggg.........",
+  "........wwggggGggg........",
+  ".......gggggoggggrg.......",
+  "......ggGgggggggggww......",
+  ".........ggggggGg.........",
+  "........ggggrggggg........",
+  ".......wwwgggggggog.......",
+  "......ggggggGggggggg......",
+  ".....ggoggggggbgggggg.....",
+  "....ggggggggggggGggwww....",
+  ".......gggrgggggggg.......",
+  "......wwggggggogggggg.....",
+  ".....ggggGgggggggggbgg....",
+  "...gggggggbggggGggggggg...",
+  "..wwwwggggggggggggggwwww..",
+  "...........kkkk...........",
+  "...........kkkk...........",
+];
+const TINTA = { y: "#ffce54", g: "#1c6e3c", G: "#349654", w: "#f0f8ff", r: "#e83e42", b: "#5cb2ff", o: "#ffce54", k: "#6e4428" };
+const flocos = Array.from({ length: 260 }, () => ({ x: Math.random(), y: Math.random(), perto: Math.random(), giro: Math.random() * 6 }));
+const mede = () => {
+  neve.width = Math.ceil(innerWidth / PONTO);
+  neve.height = Math.ceil(innerHeight / PONTO);
+  luzes.width = Math.ceil(document.documentElement.clientWidth / PONTO);
+  luzes.height = 14;
+};
+const desenhaNeve = s => {
+  const c = neve.getContext("2d"), { width: l, height: a } = neve;
+  c.clearRect(0, 0, l, a);
+  c.fillStyle = "#f0f8ff";
+  for (const f of flocos.slice(0, Math.ceil(l * a / 480))) {
+    const lado = f.perto > .85 ? 2 : 1;
+    c.globalAlpha = .2 + f.perto * .5;
+    c.fillRect(Math.round((f.x + Math.sin(s * .4 + f.giro) * .012) * l), Math.round((f.y + s * (.02 + f.perto * .05)) % 1 * (a + 2)) - 2, lado, lado);
+  }
+};
+const desenhaLuzes = vez => {
+  const c = luzes.getContext("2d");
+  c.clearRect(0, 0, luzes.width, luzes.height);
+  for (let i = 0; i * 15 < luzes.width; i++) {
+    c.fillStyle = "#225c36";
+    for (let k = 0; k < 15; k++) c.fillRect(i * 15 + k, Math.round(Math.sin(k / 15 * Math.PI) * 2.4), 1, 1);
+    const x = i * 15 + 6, acesa = parado.matches || (i + vez) % 3;
+    c.fillRect(x + 1, 3, 1, 1);
+    c.fillStyle = LAMPADAS[i % 4];
+    if (acesa) {
+      c.globalAlpha = .16;
+      c.fillRect(x - 1, 3, 5, 6);
+      c.globalAlpha = 1;
+    } else c.globalAlpha = .35;
+    c.fillRect(x, 4, 3, 3);
+    c.fillRect(x + 1, 7, 1, 1);
+    c.globalAlpha = 1;
+    if (acesa) { c.fillStyle = "#fff8"; c.fillRect(x, 4, 1, 1); }
+  }
+};
+const desenhaPinheiro = vez => {
+  const c = pinheiro.getContext("2d");
+  c.clearRect(0, 0, 34, 28);
+  PINHEIRO.forEach((linha, y) => [...linha].forEach((q, x) => {
+    if (!TINTA[q]) return;
+    c.globalAlpha = "rbo".includes(q) && !parado.matches && (x + y + vez) % 3 === 0 ? .5 : 1;
+    c.fillStyle = TINTA[q];
+    c.fillRect(x, y + 1, 1, 1);
+  }));
+  c.globalAlpha = 1;
+  // Presentes: coluna, largura, altura, papel e fita.
+  for (const [x, l, a, papel, fita] of [[17, 8, 5, "#e83e42", "#ffce54"], [26, 6, 4, "#5cb2ff", "#f0f8ff"], [2, 7, 4, "#ffce54", "#e83e42"]]) {
+    const y = 28 - a, meio = x + (l >> 1);
+    c.fillStyle = papel;
+    c.fillRect(x, y, l, a);
+    c.fillStyle = fita;
+    c.fillRect(meio, y, 1, a);
+    c.fillRect(x, y + 1, l, 1);
+    c.fillRect(meio - 1, y - 1, 1, 1);
+    c.fillRect(meio + 1, y - 1, 1, 1);
+  }
+};
+let ultimo = 0, vez = -1;
+const anima = agora => {
+  if (!("natal" in raiz.dataset)) return;
+  if (agora - ultimo > 40) {
+    ultimo = agora;
+    desenhaNeve(agora / 1000);
+    const nova = Math.floor(agora / 620);
+    if (nova !== vez) { vez = nova; desenhaLuzes(vez); desenhaPinheiro(vez); }
+  }
+  if (!parado.matches) requestAnimationFrame(anima);
+};
+const confere = () => {
+  const hoje = new Date(), natal = hoje.getMonth() === 11 && [24, 25].includes(hoje.getDate());
+  if (natal === "natal" in raiz.dataset) return;
+  if (natal) {
+    raiz.dataset.natal = "";
+    pinta("natal");
+    mede();
+    vez = -1;
+    requestAnimationFrame(t => { ultimo = -99; anima(t); });
+  } else {
+    delete raiz.dataset.natal;
+    if (raiz.dataset.cor === "natal") pinta("ciano");
+  }
+};
+addEventListener("resize", () => { if ("natal" in raiz.dataset) { mede(); vez = -1; if (parado.matches) { ultimo = -99; anima(0); } } });
+confere();
+setInterval(confere, 60000);
 
 const player = document.getElementById("player"), video = player.querySelector("video"), comeco = player.querySelector(".start");
 const [toca, onde, som, cheia] = ["toca", "onde", "som", "cheia"].map(id => document.getElementById(id));
