@@ -50,7 +50,32 @@ p { max-width: 62ch; text-wrap: pretty; }
 .colors button:hover { border-color: var(--phosphor); }
 .colors [aria-pressed=true] { background: var(--select); border-color: var(--select); color: var(--ink); }
 
-.film { display: block; width: min(860px, 100%); height: auto; aspect-ratio: 4 / 3; margin-top: 24px; background: #000; border: 1px solid var(--line); }
+/* Player da apresentação: uma janela do Windows antigo com os controles do app. Sem JavaScript, ficam os do navegador. */
+.window.player { max-width: 860px; margin-top: 0; }
+.window.player > div { padding: 0; }
+.player figure { position: relative; }
+.player video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; cursor: pointer; }
+.player button { font: inherit; line-height: 1; padding: 7px 12px; color: var(--phosphor); background: var(--field); border: 1px solid var(--line); cursor: pointer; }
+.player button:hover { border-color: var(--phosphor); }
+.player .start { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; font-size: 36px; padding: 16px 26px; background: var(--select); border-color: var(--select); color: var(--ink); }
+.player .start:hover { background: var(--phosphor); }
+.player [hidden] { display: none !important; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 14px; }
+.bar #toca { min-width: 92px; }
+.bar label { display: flex; gap: 10px; align-items: center; }
+.bar time { color: var(--phosphor); white-space: nowrap; }
+.bar input { -webkit-appearance: none; appearance: none; height: 24px; margin: 0; cursor: pointer; border: 1px solid var(--line);
+  background: repeating-linear-gradient(90deg, transparent 0 8px, var(--field) 8px 10px), linear-gradient(90deg, var(--select) var(--p), var(--navy) var(--p)); }
+.bar #onde { flex: 1 1 200px; min-width: 0; }
+.bar #som { width: 52px; }
+.bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 22px; background: var(--phosphor); }
+.bar input::-moz-range-thumb { width: 8px; height: 22px; border: 0; border-radius: 0; background: var(--phosphor); }
+.bar #som::-webkit-slider-thumb { width: 0; }
+.bar #som::-moz-range-thumb { width: 0; }
+.player:fullscreen { max-width: none; border: 0; padding: 0; display: flex; flex-direction: column; }
+.player:fullscreen > div { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; }
+.player:fullscreen figure { flex: 1; min-height: 0; background: #000; }
+.player:fullscreen video { height: 100%; aspect-ratio: auto; object-fit: contain; }
 
 /* O ano e o que ele guarda, como a lista do app. */
 .years { display: grid; border-top: 1px solid var(--line); }
@@ -76,6 +101,12 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
   .top { padding-top: 32px; }
   .years > div { grid-template-columns: 1fr; }
   section { padding-top: 76px; }
+}
+@media (max-width: 560px) {
+  .player .start { font-size: 28px; padding: 12px 20px; }
+  .bar #onde { order: -2; flex-basis: 100%; }
+  .bar button { order: -1; }
+  .bar label { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -109,7 +140,22 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
 
   <section>
     <h2>Apresentação</h2>
-    <video class="film" src="apresentacao.mp4" poster="apresentacao.webp" width="960" height="720" controls playsinline preload="none" aria-label="Vídeo de apresentação do Retrô: um computador antigo na praia e em uma mesa mostra o app em uso."></video>
+    <div class="window player" id="player">
+      <b>Retrô - Apresentação</b>
+      <div>
+        <figure>
+          <video src="apresentacao.mp4" poster="apresentacao.webp" width="960" height="720" controls playsinline preload="none" aria-label="Vídeo de apresentação do Retrô: um computador antigo na praia e em uma mesa mostra o app em uso."></video>
+          <button class="start" hidden>Assistir</button>
+        </figure>
+        <div class="bar" hidden>
+          <button id="toca">Play</button>
+          <input id="onde" type="range" min="0" max="61" step="0.1" value="0" aria-label="Posição do vídeo">
+          <time>0:00 / 1:01</time>
+          <label>Som <input id="som" type="range" min="0" max="5" step="1" value="4"></label>
+          <button id="cheia">Tela cheia</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section>
@@ -196,6 +242,36 @@ botoes.forEach(b => b.addEventListener("click", () => {
   tela.src = `tela-${b.dataset.tema}.webp`;
   botoes.forEach(o => o.setAttribute("aria-pressed", o === b));
 }));
+
+const player = document.getElementById("player"), video = player.querySelector("video"), comeco = player.querySelector(".start");
+const [toca, onde, som, cheia] = ["toca", "onde", "som", "cheia"].map(id => document.getElementById(id));
+const minutos = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const enche = barra => barra.style.setProperty("--p", `${barra.value / barra.max * 100}%`);
+const anda = () => {
+  onde.value = video.currentTime;
+  enche(onde);
+  const texto = `${minutos(video.currentTime)} / ${minutos(+onde.max)}`;
+  player.querySelector("time").textContent = texto;
+  onde.setAttribute("aria-valuetext", texto);
+};
+const alterna = () => video.paused ? video.play() : video.pause();
+const volume = () => { video.volume = som.value / 5; enche(som); };
+video.controls = false;
+comeco.hidden = player.querySelector(".bar").hidden = false;
+[comeco, toca, video].forEach(e => e.addEventListener("click", alterna));
+video.addEventListener("play", () => { if (comeco === document.activeElement) toca.focus(); comeco.hidden = true; toca.textContent = "Pausar"; });
+video.addEventListener("pause", () => toca.textContent = "Play");
+video.addEventListener("loadedmetadata", () => { onde.max = video.duration; anda(); });
+video.addEventListener("timeupdate", anda);
+// No fim, volta para a capa.
+video.addEventListener("ended", () => { video.load(); comeco.hidden = false; toca.textContent = "Play"; anda(); });
+onde.addEventListener("input", () => { video.currentTime = onde.value; anda(); });
+som.addEventListener("input", volume);
+// O iPhone só põe em tela cheia o próprio vídeo.
+cheia.addEventListener("click", () => document.fullscreenElement ? document.exitFullscreen() : player.requestFullscreen ? player.requestFullscreen() : video.webkitEnterFullscreen());
+document.addEventListener("fullscreenchange", () => cheia.textContent = document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia");
+volume();
+anda();
 </script>
 </body>
 </html>
