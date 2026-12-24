@@ -52,6 +52,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 
 /* Player da apresentação: uma janela do Windows antigo com os controles do app. Sem JavaScript, ficam os do navegador. */
 .window.player { max-width: 860px; margin: 0 auto; }
+h2:has(+ .player) { text-align: center; }
 .window.player > div { padding: 0; }
 .player figure { position: relative; }
 .player video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; cursor: pointer; }
