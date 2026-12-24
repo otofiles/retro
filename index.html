@@ -50,6 +50,8 @@ p { max-width: 62ch; text-wrap: pretty; }
 .colors button:hover { border-color: var(--phosphor); }
 .colors [aria-pressed=true] { background: var(--select); border-color: var(--select); color: var(--ink); }
 
+.film { display: block; width: min(860px, 100%); height: auto; aspect-ratio: 4 / 3; margin-top: 24px; background: #000; border: 1px solid var(--line); }
+
 /* O ano e o que ele guarda, como a lista do app. */
 .years { display: grid; border-top: 1px solid var(--line); }
 .years > div { display: grid; grid-template-columns: 190px 1fr; gap: 6px 32px; padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -86,7 +88,7 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
   </div>
   <div class="get">
     <a class="button" href="https://github.com/otofiles/retro/releases/latest/download/Retro-Instalador.exe">Baixar para Windows</a>
-    <small>beta 0.7.0, 14 MB, grátis</small>
+    <small>beta 0.7.1, 15 MB, grátis</small>
     <small><a href="https://github.com/otofiles/retro/releases/latest/download/Retro.exe">Versão que abre sem instalar</a></small>
   </div>
 </header>
@@ -104,6 +106,12 @@ footer { border-top: 1px solid var(--line); margin-top: 88px; padding-top: 20px;
       <button data-tema="cinza" aria-pressed="false">Cinza</button>
     </div>
   </div>
+
+  <section>
+    <h2>Apresentação</h2>
+    <p>Um minuto de Retrô, com cara de comercial antigo. Tem som.</p>
+    <video class="film" src="apresentacao.mp4" poster="apresentacao.webp" width="960" height="720" controls playsinline preload="none" aria-label="Vídeo de apresentação do Retrô: um computador antigo na praia e em uma mesa mostra o app em uso."></video>
+  </section>
 
   <section>
     <h2>O que dá para fazer</h2>
